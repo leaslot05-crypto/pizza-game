@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff4e5">
+  <title>La Pizzeria — À toi de jouer !</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #38241d;
+      --muted: #80675a;
+      --tomato: #dd583b;
+      --cream: #fffaf1;
+      --green: #668b52;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 12%, #f8d994 0 2px, transparent 3px) 0 0 / 28px 28px,
+        #fff4e5;
+      font-family: "Trebuchet MS", system-ui, sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .app {
+      width: min(1050px, 100%);
+      margin: auto;
+      padding: 28px 22px 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon { font-size: 42px; }
+    h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.5rem); letter-spacing: -1px; }
+    .subtitle { margin: 3px 0 0; color: var(--muted); }
+
+    .score-card {
+      min-width: 112px;
+      padding: 10px 16px;
+      text-align: center;
+      background: #fff;
+      border: 2px solid #f1dfc5;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #ead8bf;
+    }
+    .score-card span { display: block; color: var(--muted); font-size: .75rem; font-weight: 700; text-transform: uppercase; }
+    .score-card strong { color: var(--tomato); font-size: 1.5rem; }
+
+    .game {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .panel {
+      padding: 22px;
+      background: var(--cream);
+      border: 2px solid #f0dfc8;
+      border-radius: 24px;
+      box-shadow: 0 8px 0 #ead8bf;
+    }
+
+    .order {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+      padding: 13px 15px;
+      background: #fff;
+      border-radius: 16px;
+    }
+    .order-label { color: var(--muted); font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .order h2 { margin: 2px 0 0; font-size: 1.25rem; }
+    .order-emoji { font-size: 37px; }
+
+    .pizza-stage {
+      position: relative;
+      display: grid;
+      min-height: 390px;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse at center, transparent 0 38%, #efd8b7 39% 40%, transparent 41%),
+        repeating-conic-gradient(from 7deg, #f8e9d2 0deg 12deg, #f4e3ca 12deg 24deg);
+    }
+
+    .pizza {
+      position: relative;
+      width: min(290px, 72vw);
+      aspect-ratio: 1;
+      border: 14px solid #d88a42;
+      border-radius: 50%;
+      background: radial-gradient(circle, #f7d873 0 66%, #f1b94e 67% 100%);
+      box-shadow: 0 8px 0 #ad6234, inset 0 0 0 5px #f7e3a1, 0 14px 22px #633d242c;
+      transition: filter .35s, transform .35s;
+    }
+
+    .pizza.baking { filter: saturate(1.3) brightness(1.06); transform: scale(1.02); }
+    .pizza.baked { filter: saturate(1.12) sepia(.12); }
+    .topping {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 27px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 1px #70431a55);
+      animation: pop .22s ease-out;
+      user-select: none;
+    }
+    @keyframes pop { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
+
+    .hint { margin: 13px 0 0; color: var(--muted); text-align: center; font-size: .9rem; }
+
+    .side { display: flex; flex-direction: column; gap: 18px; }
+    .side h3 { margin: 0 0 12px; font-size: 1rem; }
+    .recipe { display: flex; flex-wrap: wrap; gap: 8px; }
+    .recipe-tag {
+      padding: 7px 10px;
+      color: #5b4639;
+      background: #f5eadb;
+      border-radius: 99px;
+      font-size: .85rem;
+    }
+    .recipe-tag strong { color: var(--tomato); }
+
+    .ingredients { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .ingredient {
+      display: grid;
+      min-height: 75px;
+      place-content: center;
+      gap: 2px;
+      color: var(--ink);
+      background: white;
+      border: 2px solid #f0dfc8;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+    .ingredient:hover:not(:disabled) { transform: translateY(-2px); border-color: #e6a16c; background: #fff8ee; }
+    .ingredient:disabled { opacity: .48; cursor: not-allowed; }
+    .ingredient .emoji { font-size: 25px; }
+    .ingredient .name { font-size: .72rem; font-weight: 700; }
+
+    .actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 15px; }
+    .primary, .secondary {
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s, filter .15s;
+    }
+    .primary { color: white; background: var(--tomato); box-shadow: 0 4px 0 #b9412a; }
+    .secondary { color: #5d4739; background: #f1e4d3; }
+    .primary:hover:not(:disabled), .secondary:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.04); }
+    .primary:disabled { opacity: .55; cursor: not-allowed; }
+
+    .message {
+      min-height: 48px;
+      margin: 0;
+      padding: 12px;
+      color: #6b5344;
+      background: #f7eddf;
+      border-radius: 14px;
+      text-align: center;
+      font-size: .9rem;
+      font-weight: 700;
+    }
+    .message.success { color: #37663a; background: #e8f2df; }
+
+    .progress { height: 7px; margin-top: 10px; overflow: hidden; background: #ead9c5; border-radius: 99px; }
+    .progress span { display: block; width: 0; height: 100%; background: var(--green); transition: width .2s linear; }
+
+    @media (max-width: 760px) {
+      .app { padding: 18px 14px 30px; }
+      .game { grid-template-columns: 1fr; }
+      .pizza-stage { min-height: 340px; }
+      header { align-items: flex-start; }
+      .score-card { min-width: 85px; padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🍕</span>
+        <div>
+          <h1>La Pizzeria</h1>
+          <p class="subtitle">La bonne recette, le bon coup de four !</p>
+        </div>
+      </div>
+      <div class="score-card" aria-live="polite">
+        <span>Mes étoiles</span>
+        <strong id="score">0 ⭐</strong>
+      </div>
+    </header>
+
+    <div class="game">
+      <section class="panel" aria-label="Préparation de la pizza">
+        <div class="order">
+          <div>
+            <div class="order-label">Nouvelle commande</div>
+            <h2 id="order-name">Pizza Margherita</h2>
+          </div>
+          <span class="order-emoji" id="order-emoji" aria-hidden="true">🍅</span>
+        </div>
+        <div class="pizza-stage">
+          <div class="pizza" id="pizza" role="img" aria-label="Pizza en cours de préparation"></div>
+        </div>
+        <p class="hint" id="hint">Clique sur les ingrédients pour garnir ta pizza !</p>
+      </section>
+
+      <section class="panel side" aria-label="Recette et ingrédients">
+        <div>
+          <h3>La recette du chef</h3>
+          <div class="recipe" id="recipe"></div>
+        </div>
+        <div>
+          <h3>À ajouter sur la pizza</h3>
+          <div class="ingredients" id="ingredients"></div>
+        </div>
+        <div>
+          <p class="message" id="message" aria-live="polite">À toi de jouer, chef !</p>
+          <div class="progress" id="progress" hidden aria-label="Cuisson en cours"><span id="progress-bar"></span></div>
+          <div class="actions">
+            <button class="primary" id="bake" type="button">🔥 Enfourner</button>
+            <button class="secondary" id="reset" type="button" aria-label="Recommencer la pizza">↺</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const ingredients = [
+      { id: "tomato", name: "Tomate", emoji: "🍅" },
+      { id: "basil", name: "Basilic", emoji: "🌿" },
+      { id: "mushroom", name: "Champignon", emoji: "🍄" },
+      { id: "ham", name: "Jambon", emoji: "🥓" },
+      { id: "olive", name: "Olive", emoji: "🫒" },
+      { id: "pepper", name: "Poivron", emoji: "🫑" },
+      { id: "onion", name: "Oignon", emoji: "🧅" },
+      { id: "cheese", name: "Fromage", emoji: "🧀" },
+      { id: "pineapple", name: "Ananas", emoji: "🍍" }
+    ];
+
+    const orders = [
+      { name: "Pizza Margherita", emoji: "🍅", recipe: { tomato: 3, basil: 3, cheese: 2 } },
+      { name: "Pizza Reine", emoji: "🍄", recipe: { mushroom: 3, ham: 3, cheese: 2 } },
+      { name: "Pizza du potager", emoji: "🫑", recipe: { olive: 2, pepper: 3, onion: 2, cheese: 1 } },
+      { name: "Pizza Hawaï", emoji: "🍍", recipe: { ham: 3, pineapple: 3, cheese: 2 } }
+    ];
+
+    const pizza = document.querySelector("#pizza");
+    const message = document.querySelector("#message");
+    const bakeButton = document.querySelector("#bake");
+    const progress = document.querySelector("#progress");
+    const progressBar = document.querySelector("#progress-bar");
+    let orderIndex = 0;
+    let score = 0;
+    let placed = {};
+    let locked = false;
+
+    function renderOrder() {
+      const order = orders[orderIndex % orders.length];
+      document.querySelector("#order-name").textContent = order.name;
+      document.querySelector("#order-emoji").textContent = order.emoji;
+      document.querySelector("#recipe").innerHTML = Object.entries(order.recipe)
+        .map(([id, count]) => {
+          const item = ingredients.find((ingredient) => ingredient.id === id);
+          return `<span class="recipe-tag">${item.emoji} ${item.name} <strong>×${count}</strong></span>`;
+        }).join("");
+    }
+
+    function renderIngredients() {
+      document.querySelector("#ingredients").innerHTML = ingredients.map((item) =>
+        `<button class="ingredient" type="button" data-id="${item.id}" aria-label="Ajouter ${item.name}">
+          <span class="emoji" aria-hidden="true">${item.emoji}</span><span class="name">${item.name}</span>
+        </button>`
+      ).join("");
+      document.querySelectorAll(".ingredient").forEach((button) => {
+        button.addEventListener("click", () => addTopping(button.dataset.id));
+      });
+    }
+
+    function addTopping(id) {
+      if (locked) return;
+      const item = ingredients.find((ingredient) => ingredient.id === id);
+      const topping = document.createElement("span");
+      topping.className = "topping";
+      topping.textContent = item.emoji;
+      topping.setAttribute("aria-hidden", "true");
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 19 + Math.random() * 27;
+      topping.style.left = `${50 + Math.cos(angle) * radius}%`;
+      topping.style.top = `${50 + Math.sin(angle) * radius}%`;
+      pizza.append(topping);
+      placed[id] = (placed[id] || 0) + 1;
+      message.className = "message";
+      message.textContent = `${item.name} ajouté ! Continue à suivre la recette.`;
+    }
+
+    function resetPizza() {
+      if (locked) return;
+      pizza.replaceChildren();
+      pizza.classList.remove("baked");
+      placed = {};
+      message.className = "message";
+      message.textContent = "Pizza remise à zéro. À toi de jouer, chef !";
+      document.querySelector("#hint").textContent = "Clique sur les ingrédients pour garnir ta pizza !";
+    }
+
+    function checkPizza() {
+      const recipe = orders[orderIndex % orders.length].recipe;
+      const wanted = Object.values(recipe).reduce((sum, count) => sum + count, 0);
+      const correctlyPlaced = Object.entries(recipe).reduce((sum, [id, count]) =>
+        sum + Math.min(placed[id] || 0, count), 0);
+      const extras = Object.entries(placed).reduce((sum, [id, count]) =>
+        sum + Math.max(0, count - (recipe[id] || 0)), 0);
+      const accuracy = wanted === 0 ? 0 : Math.max(0, (correctlyPlaced / wanted) - extras * .08);
+      return Math.round(accuracy * 100);
+    }
+
+    function bake() {
+      if (locked) return;
+      locked = true;
+      bakeButton.disabled = true;
+      document.querySelector("#reset").disabled = true;
+      document.querySelectorAll(".ingredient").forEach((button) => button.disabled = true);
+      message.className = "message";
+      message.textContent = "Ça chauffe… surveille bien la cuisson !";
+      document.querySelector("#hint").textContent = "La pizza dore dans le four…";
+      progress.hidden = false;
+      pizza.classList.add("baking");
+
+      const duration = 1800;
+      const start = performance.now();
+      function tick(now) {
+        const ratio = Math.min(1, (now - start) / duration);
+        progressBar.style.width = `${ratio * 100}%`;
+        if (ratio < 1) {
+          requestAnimationFrame(tick);
+          return;
+        }
+
+        pizza.classList.remove("baking");
+        pizza.classList.add("baked");
+        const stars = checkPizza();
+        score += stars;
+        document.querySelector("#score").textContent = `${score} ⭐`;
+        message.className = "message success";
+        message.textContent = stars === 100
+          ? "Parfaite ! Le client va se régaler ! +100 ⭐"
+          : `Bien joué ! Ta pizza vaut ${stars} ⭐. La prochaine sera encore meilleure !`;
+        document.querySelector("#hint").textContent = "Commande terminée ! Prépare la prochaine pizza.";
+        bakeButton.textContent = "🍕 Commande suivante";
+        bakeButton.disabled = false;
+        bakeButton.onclick = nextOrder;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function nextOrder() {
+      orderIndex += 1;
+      locked = false;
+      bakeButton.textContent = "🔥 Enfourner";
+      bakeButton.onclick = bake;
+      bakeButton.disabled = false;
+      document.querySelector("#reset").disabled = false;
+      document.querySelector("#ingredients").innerHTML = "";
+      renderIngredients();
+      pizza.replaceChildren();
+      pizza.classList.remove("baked");
+      placed = {};
+      progress.hidden = true;
+      progressBar.style.width = "0";
+      message.className = "message";
+      message.textContent = "À toi de jouer, chef !";
+      document.querySelector("#hint").textContent = "Clique sur les ingrédients pour garnir ta pizza !";
+      renderOrder();
+    }
+
+    bakeButton.addEventListener("click", bake);
+    document.querySelector("#reset").addEventListener("click", resetPizza);
+    renderOrder();
+    renderIngredients();
+  </script>
+</body>
+</html>
