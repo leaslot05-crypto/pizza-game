@@ -94,6 +94,33 @@
     .order h2 { margin: 2px 0 0; font-size: 1.25rem; }
     .order-emoji { font-size: 37px; }
 
+    .customer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 12px 15px;
+      background: #eaf2df;
+      border: 2px solid #d5e4c6;
+      border-radius: 17px;
+      animation: arrive .35s ease-out;
+    }
+    .customer-avatar { font-size: 38px; }
+    .customer-info { min-width: 0; }
+    .customer-name { color: #42633a; font-weight: 800; }
+    .customer-quote { margin: 3px 0 0; color: #53694a; font-size: .88rem; }
+    .customer-status {
+      margin-left: auto;
+      padding: 6px 9px;
+      color: #42633a;
+      background: #fff;
+      border-radius: 99px;
+      font-size: .72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    @keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
     .pizza-stage {
       position: relative;
       display: grid;
@@ -220,6 +247,14 @@
 
     <div class="game">
       <section class="panel" aria-label="Préparation de la pizza">
+        <div class="customer" aria-live="polite">
+          <span class="customer-avatar" id="customer-avatar" aria-hidden="true">👩🏻</span>
+          <div class="customer-info">
+            <div class="customer-name" id="customer-name">Camille vient commander</div>
+            <p class="customer-quote" id="customer-quote">Bonjour ! Une pizza Margherita, s'il vous plaît !</p>
+          </div>
+          <span class="customer-status" id="customer-status">À servir</span>
+        </div>
         <div class="order">
           <div>
             <div class="order-label">Nouvelle commande</div>
@@ -256,6 +291,7 @@
 
   <script>
     const ingredients = [
+      { id: "sauce", name: "Sauce tomate", emoji: "🥫" },
       { id: "tomato", name: "Tomate", emoji: "🍅" },
       { id: "basil", name: "Basilic", emoji: "🌿" },
       { id: "mushroom", name: "Champignon", emoji: "🍄" },
@@ -268,10 +304,10 @@
     ];
 
     const orders = [
-      { name: "Pizza Margherita", emoji: "🍅", recipe: { tomato: 3, basil: 3, cheese: 2 } },
-      { name: "Pizza Reine", emoji: "🍄", recipe: { mushroom: 3, ham: 3, cheese: 2 } },
-      { name: "Pizza du potager", emoji: "🫑", recipe: { olive: 2, pepper: 3, onion: 2, cheese: 1 } },
-      { name: "Pizza Hawaï", emoji: "🍍", recipe: { ham: 3, pineapple: 3, cheese: 2 } }
+      { name: "Pizza Margherita", emoji: "🍅", customer: "Camille", avatar: "👩🏻", recipe: { sauce: 1, tomato: 3, basil: 3, cheese: 2 } },
+      { name: "Pizza Reine", emoji: "🍄", customer: "Noah", avatar: "👨🏽", recipe: { sauce: 1, mushroom: 3, ham: 3, cheese: 2 } },
+      { name: "Pizza du potager", emoji: "🫑", customer: "Inès", avatar: "👩🏾", recipe: { sauce: 1, olive: 2, pepper: 3, onion: 2, cheese: 1 } },
+      { name: "Pizza Hawaï", emoji: "🍍", customer: "Léo", avatar: "🧑🏼", recipe: { sauce: 1, ham: 3, pineapple: 3, cheese: 2 } }
     ];
 
     const pizza = document.querySelector("#pizza");
@@ -286,6 +322,10 @@
 
     function renderOrder() {
       const order = orders[orderIndex % orders.length];
+      document.querySelector("#customer-avatar").textContent = order.avatar;
+      document.querySelector("#customer-name").textContent = `${order.customer} vient commander`;
+      document.querySelector("#customer-quote").textContent = `Bonjour ! Une ${order.name}, s'il vous plaît !`;
+      document.querySelector("#customer-status").textContent = "À servir";
       document.querySelector("#order-name").textContent = order.name;
       document.querySelector("#order-emoji").textContent = order.emoji;
       document.querySelector("#recipe").innerHTML = Object.entries(order.recipe)
@@ -376,6 +416,9 @@
           ? "Parfaite ! Le client va se régaler ! +100 ⭐"
           : `Bien joué ! Ta pizza vaut ${stars} ⭐. La prochaine sera encore meilleure !`;
         document.querySelector("#hint").textContent = "Commande terminée ! Prépare la prochaine pizza.";
+        document.querySelector("#customer-name").textContent = `${orders[orderIndex % orders.length].customer} est servi(e) !`;
+        document.querySelector("#customer-quote").textContent = "Merci, cette pizza a l'air délicieuse !";
+        document.querySelector("#customer-status").textContent = "Servi !";
         bakeButton.textContent = "🍕 Commande suivante";
         bakeButton.disabled = false;
         bakeButton.onclick = nextOrder;
